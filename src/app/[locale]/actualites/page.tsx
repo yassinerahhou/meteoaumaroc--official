@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { asLocale, localizedAlternates } from "@/app/lib/site";
 import { ARTICLES } from "@/app/lib/articles";
 import "./guides.css";
@@ -14,42 +15,41 @@ export function generateMetadata({ params }: Props): Metadata {
 }
 
 const COPY = {
-  fr: { eyebrow: "LE CARNET MÉTÉO", title: "Comprendre le ciel.\nDécider avec confiance.", intro: "Des guides utiles pour lire les prévisions, comparer les régions du Maroc et préparer votre prochaine sortie.", featured: "À LA UNE · GUIDE PRATIQUE", read: "Lire le guide", explore: "Explorer par besoin", foundation: "Les bases", foundationText: "Interprétez température, pluie et vent avant de partir.", region: "Choisir sa région", regionText: "Du littoral à l’Atlas : les grands contrastes climatiques.", season: "Choisir sa saison", seasonText: "Trouvez la bonne période selon votre destination.", tools: "Passer à l’action", weather: "Voir la météo des villes", radar: "Explorer la carte des pluies", air: "Comprendre la qualité de l’air", note: "Nos guides expliquent les données disponibles et leurs limites. Pour les alertes et décisions de sécurité, consultez les bulletins officiels." },
-  en: { eyebrow: "THE WEATHER JOURNAL", title: "Understand the sky.\nPlan with confidence.", intro: "Useful guides to read forecasts, compare Morocco’s regions and plan your next outing.", featured: "FEATURED · PRACTICAL GUIDE", read: "Read the guide", explore: "Explore by need", foundation: "The basics", foundationText: "Read temperature, rain and wind before you leave.", region: "Choose a region", regionText: "From the coast to the Atlas: Morocco’s climate contrasts.", season: "Choose a season", seasonText: "Find the right time for your destination.", tools: "Put it to use", weather: "Explore city forecasts", radar: "Explore the rain map", air: "Understand air quality", note: "Our guides explain the available data and its limits. For alerts and safety decisions, consult official bulletins." },
-  ar: { eyebrow: "دفتر الطقس", title: "افهم السماء.\nخطط بثقة.", intro: "أدلة مفيدة لقراءة التوقعات ومقارنة مناطق المغرب والتخطيط لخروجك القادم.", featured: "دليل مميز · دليل عملي", read: "اقرأ الدليل", explore: "استكشف حسب حاجتك", foundation: "الأساسيات", foundationText: "افهم الحرارة والمطر والرياح قبل الخروج.", region: "اختر المنطقة", regionText: "من الساحل إلى الأطلس: تنوع مناخ المغرب.", season: "اختر الموسم", seasonText: "اعرف الوقت المناسب لوجهتك.", tools: "ابدأ التخطيط", weather: "توقعات المدن", radar: "خريطة الأمطار", air: "افهم جودة الهواء", note: "توضح أدلتنا البيانات المتاحة وحدودها. للتحذيرات وقرارات السلامة، راجع النشرات الرسمية." },
+  fr: { label: "MeteoAuMaroc / Le journal", title: "Le Maroc,\nsous tous ses ciels.", intro: "Des repères clairs pour comprendre le temps, choisir le bon moment et partir mieux préparé.", image: "Paysage de l'Atlas sous des nuages de pluie au coucher du soleil, illustration éditoriale générée", collection: "La collection", collectionIntro: "Cinq lectures pour aller au-delà du simple pictogramme météo.", spotlight: "À lire en premier", read: "Lire le guide", index: "Tous les guides", length: "Guide pratique", next: "Pour aller plus loin", climate: "Comprendre les régions climatiques", season: "Choisir quand partir", cities: "Voir les prévisions par ville", note: "Les prévisions évoluent. Pour les alertes et décisions de sécurité, consultez les bulletins officiels." },
+  en: { label: "MeteoAuMaroc / Journal", title: "Morocco, beneath\nevery sky.", intro: "Clear guidance to understand the weather, choose the right time and travel better prepared.", image: "Atlas landscape under rain clouds at sunset, generated editorial illustration", collection: "The collection", collectionIntro: "Five reads that go beyond a single weather icon.", spotlight: "Start here", read: "Read the guide", index: "All guides", length: "Practical guide", next: "Explore further", climate: "Understand Morocco's climate regions", season: "Choose when to travel", cities: "See city forecasts", note: "Forecasts change. For alerts and safety decisions, consult official bulletins." },
+  ar: { label: "MeteoAuMaroc / المجلة", title: "المغرب تحت\nكل سماء.", intro: "معلومات واضحة لفهم الطقس واختيار الوقت المناسب والاستعداد قبل السفر.", image: "مشهد من جبال الأطلس تحت غيوم المطر وقت الغروب، رسم تحريري مولد", collection: "مجموعة الأدلة", collectionIntro: "خمس قراءات تتجاوز رمز الطقس الواحد.", spotlight: "ابدأ هنا", read: "اقرأ الدليل", index: "كل الأدلة", length: "دليل عملي", next: "اكتشف المزيد", climate: "افهم المناطق المناخية", season: "اختر وقت السفر", cities: "توقعات المدن", note: "تتغير التوقعات. للتحذيرات وقرارات السلامة، راجع النشرات الرسمية." },
 };
 
 export default function BlogHubPage({ params }: Props) {
   const locale = asLocale(params.locale);
   const c = COPY[locale];
-  const article = ARTICLES[0];
-  return <main className="guides" dir={locale === "ar" ? "rtl" : "ltr"}>
-    <section className="guides-hero">
-      <div className="guides-orbit guides-orbit-one" aria-hidden="true" /><div className="guides-orbit guides-orbit-two" aria-hidden="true" />
-      <div className="guides-container guides-hero-inner">
-        <span className="guides-eyebrow"><span className="guides-dot" />{c.eyebrow}</span>
+  const lead = ARTICLES.find(item => item.slug === "comprendre-previsions-meteo-maroc") ?? ARTICLES[0];
+  const rest = ARTICLES.filter(item => item.slug !== lead.slug);
+  return <main className="journal" dir={locale === "ar" ? "rtl" : "ltr"}>
+    <section className="journal-hero">
+      <Image src="/images/editorial/atlas-after-rain.webp" alt={c.image} fill priority sizes="100vw" className="journal-hero-image" />
+      <div className="journal-hero-shade" />
+      <div className="journal-container journal-hero-content">
+        <p className="journal-overline">{c.label}</p>
         <h1>{c.title}</h1>
-        <p>{c.intro}</p>
-        <a className="guides-hero-link" href="#guides-explore">{c.explore} <span aria-hidden="true">↘</span></a>
+        <p className="journal-intro">{c.intro}</p>
+        <a href="#guides" className="journal-scroll">{c.collection}<span aria-hidden="true">↓</span></a>
       </div>
-      <div className="guides-hero-footer guides-container"><span>MAROC · 31°N / 7°W</span><span>FR / AR / EN</span></div>
+      <div className="journal-hero-bottom journal-container"><span>31° 47′ N · 7° 05′ W</span><span>MAROC / MOROCCO</span></div>
     </section>
-    <div className="guides-container guides-body">
-      <section className="guides-featured" aria-labelledby="featured-title">
-        <div className="guides-feature-art" aria-hidden="true"><div className="guides-sun"/><div className="guides-hill guides-hill-back"/><div className="guides-hill guides-hill-front"/><span>01 / 01</span></div>
-        <div className="guides-feature-content"><span className="guides-kicker">{c.featured}</span><h2 id="featured-title">{article.title[locale]}</h2><p>{article.excerpt[locale]}</p><Link className="guides-button" href={`/${locale}/actualites/${article.slug}`}>{c.read}<span aria-hidden="true">↗</span></Link></div>
+    <div className="journal-container">
+      <section id="guides" className="journal-section" aria-labelledby="collection-title">
+        <div className="journal-section-header"><div><p className="journal-overline">01 / {c.collection}</p><h2 id="collection-title">{c.collection}</h2></div><p>{c.collectionIntro}</p></div>
+        <div className="journal-layout">
+          <Link href={`/${locale}/actualites/${lead.slug}`} className="journal-lead">
+            <div className="journal-lead-photo"><Image src="/images/editorial/atlas-after-rain.webp" alt={c.image} fill sizes="(max-width: 850px) 100vw, 50vw" /></div>
+            <div className="journal-lead-copy"><span className="journal-overline">{c.spotlight} / 01</span><h3>{lead.title[locale]}</h3><p>{lead.excerpt[locale]}</p><span className="journal-text-link">{c.read}<span aria-hidden="true">↗</span></span></div>
+          </Link>
+          <div className="journal-list" aria-label={c.index}>{rest.map((item, index) => <Link key={item.slug} href={`/${locale}/actualites/${item.slug}`} className="journal-item"><span className="journal-number">{String(index + 2).padStart(2,"0")}</span><span className="journal-item-body"><span className="journal-item-type">{c.length}</span><strong>{item.title[locale]}</strong><small>{item.excerpt[locale]}</small></span><span className="journal-arrow" aria-hidden="true">↗</span></Link>)}</div>
+        </div>
       </section>
-      <section className="guides-section" aria-labelledby="all-guides-title">
-        <div className="guides-section-heading"><span>01 — {c.explore}</span><h2 id="all-guides-title">{c.explore}</h2></div>
-        <div className="guides-grid">{ARTICLES.map((item, index) => <Link className="guides-tile" href={`/${locale}/actualites/${item.slug}`} key={item.slug}><span className="guides-tile-icon" aria-hidden="true">{index === 0 ? "◌" : index === 1 ? "⌁" : "☼"}</span><span className="guides-tile-number">{String(index + 1).padStart(2, "0")}</span><h3>{item.title[locale]}</h3><p>{item.excerpt[locale]}</p><span className="guides-tile-arrow" aria-hidden="true">↗</span></Link>)}</div>
-      </section>
-      <section id="guides-explore" className="guides-section" aria-labelledby="explore-title"><div className="guides-section-heading"><span>01 — {c.explore}</span><h2 id="explore-title">{c.explore}</h2></div><div className="guides-grid">
-        <Link href={`/${locale}/actualites/${article.slug}`} className="guides-tile"><span className="guides-tile-icon">◌</span><span className="guides-tile-number">01</span><h3>{c.foundation}</h3><p>{c.foundationText}</p><span className="guides-tile-arrow">↗</span></Link>
-        <Link href={`/${locale}/morocco-climate-guide`} className="guides-tile"><span className="guides-tile-icon">⌁</span><span className="guides-tile-number">02</span><h3>{c.region}</h3><p>{c.regionText}</p><span className="guides-tile-arrow">↗</span></Link>
-        <Link href={`/${locale}/best-time-to-visit-morocco`} className="guides-tile"><span className="guides-tile-icon">☼</span><span className="guides-tile-number">03</span><h3>{c.season}</h3><p>{c.seasonText}</p><span className="guides-tile-arrow">↗</span></Link>
-      </div></section>
-      <section className="guides-tools" aria-labelledby="tools-title"><div><span className="guides-kicker">02 — {c.tools}</span><h2 id="tools-title">{c.tools}</h2></div><div className="guides-tools-links"><Link href={`/${locale}/cities`}>{c.weather}<span>↗</span></Link><Link href={`/${locale}/radar`}>{c.radar}<span>↗</span></Link><Link href={`/${locale}/qualite-air`}>{c.air}<span>↗</span></Link></div></section>
-      <p className="guides-note">{c.note}</p>
+      <section className="journal-next" aria-labelledby="next-title"><p className="journal-overline">02 / {c.next}</p><h2 id="next-title">{c.next}</h2><div className="journal-next-grid"><Link href={`/${locale}/morocco-climate-guide`}>{c.climate}<span>↗</span></Link><Link href={`/${locale}/best-time-to-visit-morocco`}>{c.season}<span>↗</span></Link><Link href={`/${locale}/cities`}>{c.cities}<span>↗</span></Link></div></section>
+      <p className="journal-note">{c.note}</p>
     </div>
   </main>;
 }
