@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import CityWeatherPage from "@/app/[locale]/cities/CityWeatherPage";
+import ForecastFocus from "@/app/[locale]/cities/ForecastFocus";
 import { MOROCCAN_CITIES } from "@/app/lib/cities";
 import { asLocale, localizedAlternates, localizedUrl } from "@/app/lib/site";
 import { getForecastData, getWeatherData } from "@/app/lib/openWeather";
+
+export const revalidate = 600;
 
 interface Props {
   params: { slug: string; locale: string };
@@ -29,27 +32,22 @@ export function generateMetadata({ params }: Props): Metadata {
   const locale = asLocale(params.locale);
   if (!city) return { title: "Ville introuvable | MeteoAuMaroc" };
 
-  const now = new Date();
-  const dateStrFr = new Intl.DateTimeFormat('fr', { month: 'long', year: 'numeric' }).format(now);
-  const dateStrEn = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric' }).format(now);
-  const dateStrAr = new Intl.DateTimeFormat('ar-MA', { month: 'long', year: 'numeric' }).format(now);
-
   const title = locale === "ar" 
-    ? `طقس عطلة نهاية الأسبوع في ${city.nameAr || city.name} (${dateStrAr}) | MeteoAuMaroc`
+    ? `طقس عطلة نهاية الأسبوع في ${city.nameAr || city.name} | MeteoAuMaroc`
     : locale === "en"
-    ? `${city.name} Weekend Weather Forecast (${dateStrEn}) | MeteoAuMaroc`
-    : `Météo ce Week-end à ${city.name} (${dateStrFr}) ☀️ Prévisions`;
+    ? `${city.name} Weekend Weather Forecast | MeteoAuMaroc`
+    : `Météo ce week-end à ${city.name} | Prévisions`;
     
   const description = locale === "ar"
-    ? `اكتشف حالة الطقس المتوقعة لعطلة نهاية الأسبوع في ${city.nameAr || city.name}. استعد لأنشطتك مع توقعات دقيقة للحرارة والأمطار.`
+    ? `توقعات نهاية الأسبوع المتاحة في ${city.nameAr || city.name}: درجات الحرارة واحتمال المطر والرياح كل ثلاث ساعات.`
     : locale === "en"
-    ? `Check the weekend weather forecast for ${city.name}. Plan your weekend activities with accurate temperature and rain predictions.`
-    : `Découvrez les prévisions météo pour ce week-end à ${city.name}. Planifiez vos sorties avec nos prévisions de pluie, vent et température.`;
+    ? `Available weekend weather for ${city.name}: temperature, rain chance and wind at three-hour intervals.`
+    : `Prévisions disponibles pour ce week-end à ${city.name} : température, risque de pluie et vent par tranches de trois heures.`;
     
   const url = localizedUrl(locale, `/cities/${city.slug}/week-end`);
 
   return {
-    title, description,
+    title: { absolute: title }, description,
     alternates: localizedAlternates(locale, `/cities/${city.slug}/week-end`),
     openGraph: { title, description, url, type: "website", siteName: "MeteoAuMaroc" },
   };
@@ -67,7 +65,9 @@ export default async function WeekendPage({ params }: Props) {
 
   return (
     <>
+      <ForecastFocus city={city.name} slug={city.slug} locale={asLocale(locale)} forecast={initialForecast} mode="weekend" />
       <CityWeatherPage
+        isSubpage
         cityName={city.name}
         slug={city.slug}
         lat={city.lat}

@@ -41,11 +41,11 @@ const FAQ_DATA = {
     },
     {
       q: "Mes données personnelles sont-elles collectées ?",
-      a: "MeteoAuMaroc utilise Google Analytics pour les statistiques de visite anonymes et Google AdSense pour la publicité. Nous ne collectons aucune donnée personnelle via les formulaires sans votre consentement. Consultez notre politique de confidentialité pour les détails.",
+      a: "Google Analytics ne se charge qu'après votre accord. AdSense est actuellement désactivé. Le formulaire de contact transmet le nom, l'adresse e-mail et le message à EmailJS. Consultez notre politique de confidentialité pour les détails.",
     },
     {
       q: "Comment nous contacter ?",
-      a: "Via le formulaire de notre page Contact. Nous répondons généralement sous 24 à 48 heures. Vous pouvez aussi nous trouver sur Facebook et Instagram (liens en bas de page).",
+      a: "Via le formulaire de notre page Contact. Vous pouvez aussi nous trouver sur Facebook et Instagram (liens en bas de page).",
     },
   ],
   ar: [
@@ -57,8 +57,8 @@ const FAQ_DATA = {
     { q: "هل الموقع متوفر بالعربية؟", a: "نعم، MeteoAuMaroc متوفر بالكامل بالفرنسية والعربية والإنجليزية. استخدم محدد اللغة في شريط التنقل (العلم). ينتقل الموقع تلقائياً إلى وضع RTL للعربية." },
     { q: "هل يمكنني استشارة الطقس على الهاتف؟", a: "بالتأكيد. MeteoAuMaroc متجاوب بالكامل ومُحسّن لجميع الأجهزة: الهواتف الذكية والأجهزة اللوحية وأجهزة الكمبيوتر." },
     { q: "كيف يعمل الوضع الداكن؟", a: "انقر على أيقونة 🌙/☀️ في شريط التنقل. يتم حفظ تفضيلك في localStorage. يكتشف الموقع أيضاً تلقائياً تفضيل النظام عند التحميل الأول." },
-    { q: "هل يتم جمع بياناتي الشخصية؟", a: "يستخدم MeteoAuMaroc تحليلات Google للإحصائيات المجهولة و Google AdSense للإعلانات. لا نجمع أي بيانات شخصية عبر النماذج دون موافقتك. راجع سياسة الخصوصية للتفاصيل." },
-    { q: "كيف يمكنني التواصل معكم؟", a: "عبر نموذج صفحة اتصل بنا. نرد عادة في غضون 24 إلى 48 ساعة. يمكنك أيضاً العثور علينا على فيسبوك وإنستغرام (الروابط في أسفل الصفحة)." },
+    { q: "هل يتم جمع بياناتي الشخصية؟", a: "لا تُحمّل Google Analytics إلا بعد موافقتك. إعلانات AdSense معطلة حالياً. يرسل نموذج الاتصال الاسم والبريد الإلكتروني والرسالة عبر EmailJS. راجع سياسة الخصوصية للتفاصيل." },
+    { q: "كيف يمكنني التواصل معكم؟", a: "عبر نموذج صفحة اتصل بنا. يمكنك أيضاً العثور علينا على فيسبوك وإنستغرام (الروابط أسفل الصفحة)." },
   ],
   en: [
     { q: "What is the source of weather data?", a: "We use the OpenWeatherMap API, one of the world's most reliable weather data sources. Data is cached server-side every 10 minutes to ensure fast responses." },
@@ -69,8 +69,8 @@ const FAQ_DATA = {
     { q: "Is the site available in Arabic?", a: "Yes, MeteoAuMaroc is fully available in French, Arabic and English. Use the language selector in the navigation bar (flag). The site automatically switches to RTL mode for Arabic." },
     { q: "Can I check weather on mobile?", a: "Absolutely. MeteoAuMaroc is fully responsive and optimized for all devices: smartphones, tablets and desktops. The hamburger menu activates automatically on smaller screens." },
     { q: "How does dark mode work?", a: "Click the 🌙/☀️ icon in the navigation bar. Your preference is saved in localStorage. The site also automatically detects your system preference (prefers-color-scheme) on first load." },
-    { q: "Is my personal data collected?", a: "MeteoAuMaroc uses Google Analytics for anonymous visit statistics and Google AdSense for advertising. We do not collect any personal data through forms without your consent. See our privacy policy for details." },
-    { q: "How can I contact you?", a: "Via the form on our Contact page. We typically respond within 24 to 48 hours. You can also find us on Facebook and Instagram (links at the bottom of the page)." },
+    { q: "Is my personal data collected?", a: "Google Analytics loads only after you accept. AdSense is currently disabled. The contact form sends your name, email and message through EmailJS. See our privacy policy for details." },
+    { q: "How can I contact you?", a: "Use the form on our Contact page. You can also find us on Facebook and Instagram (links at the bottom of the page)." },
   ],
 };
 

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useLanguage } from "@/app/lib/LanguageContext";
@@ -91,26 +91,7 @@ function SocialIcon({ name }: { name: string }) {
 
 export default function Footer() {
   const { locale, t, isRTL } = useLanguage();
-  const [email, setEmail]       = useState("");
-  const [subStatus, setSubStatus] = useState<"idle" | "loading" | "ok" | "err">("idle");
   const currentYear = new Date().getFullYear();
-
-  const handleSubscribe = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email.trim()) return;
-    setSubStatus("loading");
-    try {
-      const res = await fetch("/api/subscribe", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
-      });
-      setSubStatus("ok"); // Optimistic for now if dev
-      if (res.ok) setEmail("");
-    } catch {
-      setSubStatus("err");
-    }
-  };
 
   const cityName = (c: (typeof POPULAR_CITIES)[number]) =>
     c[locale as keyof typeof c] ?? c.fr;
@@ -268,64 +249,17 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Newsletter */}
+          {/* Editorial guides */}
           <div>
             <h4 style={{ fontSize: "0.875rem", fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "#f8fafc", marginBottom: "1.5rem" }}>
-              {t("footer.stayInformed")}
+              {locale === "ar" ? "أدلة ونصائح" : locale === "en" ? "Guides and advice" : "Guides et conseils"}
             </h4>
             <p style={{ fontSize: "0.875rem", lineHeight: 1.7, marginBottom: "1.5rem", color: "#64748b" }}>
-              {t("footer.stayInformedDesc")}
+              {locale === "ar" ? "تعرّف على مصادر بياناتنا وكيفية قراءة التوقعات." : locale === "en" ? "Understand our data sources and how to read the forecasts." : "Comprenez nos sources et apprenez à lire les prévisions."}
             </p>
-            {subStatus === "ok" ? (
-              <div style={{ background: "rgba(34, 197, 94, 0.1)", border: "1px solid rgba(34, 197, 94, 0.2)", padding: "1rem", borderRadius: "var(--radius-md)", color: "#4ade80", fontSize: "0.875rem", fontWeight: 600 }}>
-                {t("footer.newsletterSuccess")}
-              </div>
-            ) : (
-            <form onSubmit={handleSubscribe} style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-                <label htmlFor="newsletter-email" className="sr-only">
-                  {t("footer.newsletterPlaceholder")}
-                </label>
-                <input
-                  id="newsletter-email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder={t("footer.newsletterPlaceholder")}
-                  required
-                  style={{
-                    width: "100%",
-                    padding: "0.875rem 1.25rem",
-                    borderRadius: "var(--radius-md)",
-                    border: "1px solid rgba(255,255,255,0.08)",
-                    background: "rgba(255,255,255,0.03)",
-                    color: "#f8fafc",
-                    fontSize: "0.875rem",
-                    outline: "none",
-                    transition: "border-color 0.3s",
-                  }}
-                  onFocus={(e) => e.target.style.borderColor = "var(--color-primary)"}
-                  onBlur={(e) => e.target.style.borderColor = "rgba(255,255,255,0.08)"}
-                />
-                <button
-                  type="submit"
-                  disabled={subStatus === "loading"}
-                  className="btn btn-primary"
-                  style={{
-                    width: "100%",
-                    padding: "0.875rem",
-                    borderRadius: "var(--radius-md)",
-                    fontSize: "0.875rem",
-                    fontWeight: 700,
-                    boxShadow: "var(--shadow-md)",
-                  }}
-                >
-                  {subStatus === "loading" ? "…" : t("footer.newsletterBtn")}
-                </button>
-              </form>
-            )}
-            {subStatus === "err" && (
-              <p style={{ color: "#f87171", fontSize: "0.8125rem", marginTop: "0.75rem", fontWeight: 500 }}>{t("footer.newsletterError")}</p>
-            )}
+            <Link href={`/${locale}/actualites`} style={{ color: "#7dd3fc", fontWeight: 700, textDecoration: "underline" }}>
+              {locale === "ar" ? "اقرأ أدلة الطقس" : locale === "en" ? "Read weather guides" : "Lire les guides météo"}
+            </Link>
           </div>
         </div>
       </div>

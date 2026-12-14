@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MOROCCAN_CITIES } from "@/app/lib/cities";
-import { asLocale } from "@/app/lib/site";
+import { asLocale, localizedAlternates } from "@/app/lib/site";
 
 // We select a few major industrial/urban hubs for the main list
 const AQI_CITIES = [
@@ -18,7 +18,7 @@ export function generateMetadata({ params }: Props): Metadata {
   const title = locale === "ar" ? "جودة الهواء والتلوث في المغرب | MeteoAuMaroc" : locale === "en" ? "Air Quality & Pollution in Morocco | MeteoAuMaroc" : "Qualité de l'Air & Pollution au Maroc | MeteoAuMaroc";
   const description = locale === "ar" ? "مؤشر جودة الهواء (AQI) ومستويات التلوث في المدن الكبرى المغربية في الوقت الفعلي." : locale === "en" ? "Real-time Air Quality Index (AQI) and pollution levels for major Moroccan cities." : "Indice de qualité de l'air (AQI) et niveaux de pollution en temps réel pour les grandes villes marocaines.";
   
-  return { title, description };
+  return { title: { absolute: title }, description, alternates: localizedAlternates(locale, "/qualite-air") };
 }
 
 export default function AirQualityHubPage({ params }: Props) {

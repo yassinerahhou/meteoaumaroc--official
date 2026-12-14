@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MOROCCAN_CITIES } from "@/app/lib/cities";
-import { asLocale } from "@/app/lib/site";
+import { asLocale, localizedAlternates } from "@/app/lib/site";
 
 const COASTAL_SLUGS = [
   "casablanca", "tanger", "agadir", "essaouira", "imsouane", 
@@ -17,7 +17,7 @@ export function generateMetadata({ params }: Props): Metadata {
   const title = locale === "ar" ? "طقس البحر وركوب الأمواج في المغرب | MeteoAuMaroc" : locale === "en" ? "Morocco Surf & Marine Weather | MeteoAuMaroc" : "Météo Marine & Surf au Maroc | MeteoAuMaroc";
   const description = locale === "ar" ? "توقعات الأمواج والرياح وحالة البحر للمدن الساحلية المغربية." : locale === "en" ? "Wave forecasts, wind, and sea conditions for Moroccan coastal cities." : "Prévisions des vagues, vent et état de la mer pour les villes côtières marocaines.";
   
-  return { title, description };
+  return { title: { absolute: title }, description, alternates: localizedAlternates(locale, "/meteo-marine") };
 }
 
 export default function MarineHubPage({ params }: Props) {

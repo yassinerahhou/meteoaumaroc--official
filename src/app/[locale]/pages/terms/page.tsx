@@ -23,23 +23,23 @@ export function generateMetadata({ params }: Props): Metadata {
 const SECTIONS_CONTENT: Record<string, LegalSection[]> = {
   fr: [
     { title: "1. Acceptation des conditions", content: "En accédant à MeteoAuMaroc.com, vous acceptez d'être lié par les présentes conditions d'utilisation. Si vous n'acceptez pas ces conditions, veuillez ne pas utiliser notre site." },
-    { title: "2. Utilisation du site", content: "MeteoAuMaroc.com est destiné à un usage personnel et non commercial. Vous vous engagez à ne pas utiliser notre site à des fins illégales, à ne pas tenter de perturber son fonctionnement, et à ne pas copier nos contenus sans autorisation." },
+    { title: "2. Utilisation du site", content: "Vous pouvez consulter les pages et intégrer le widget météo selon les instructions du générateur de widget, y compris sur un site professionnel. N'utilisez pas le site à des fins illégales et ne perturbez pas son fonctionnement." },
     { title: "3. Exactitude des informations météo", content: "Les données météorologiques sont fournies à titre indicatif uniquement. Bien que nous nous efforcions d'afficher des informations précises et à jour, MeteoAuMaroc.com ne peut garantir l'exactitude absolue des prévisions. Ne prenez pas de décisions critiques basées uniquement sur nos données." },
-    { title: "4. Propriété intellectuelle", content: "Le contenu de MeteoAuMaroc.com (textes, design, logo, code) est la propriété de MeteoAuMaroc sauf mention contraire. Toute reproduction, distribution ou utilisation commerciale sans autorisation préalable écrite est interdite." },
+    { title: "4. Propriété intellectuelle", content: "Les textes, le design et le logo propres à MeteoAuMaroc restent soumis aux droits de leurs titulaires. Les données et éléments fournis par des services tiers restent soumis à leurs propres conditions. L'autorisation d'intégrer notre widget ne transfère pas ces droits." },
     { title: "5. Limitation de responsabilité", content: "Dans toute la mesure permise par la loi applicable, MeteoAuMaroc.com ne sera pas responsable des dommages directs, indirects, accessoires ou consécutifs résultant de l'utilisation de notre site ou de l'impossibilité de l'utiliser." },
   ],
   ar: [
     { title: "1. قبول الشروط", content: "بالدخول إلى MeteoAuMaroc.com، فإنك توافق على الالتزام بشروط الاستخدام هذه. إذا كنت لا تقبل هذه الشروط، يرجى عدم استخدام موقعنا." },
-    { title: "2. استخدام الموقع", content: "MeteoAuMaroc.com مخصص للاستخدام الشخصي وغير التجاري. أنت تتعهد بعدم استخدام موقعنا لأغراض غير قانونية، وعدم محاولة تعطيل تشغيله، وعدم نسخ محتوياتنا دون إذن." },
+    { title: "2. استخدام الموقع", content: "يمكنك تصفح الصفحات وتضمين أداة الطقس وفق تعليمات مُنشئ الأداة، بما في ذلك على موقع مهني. لا تستخدم الموقع لأغراض غير قانونية ولا تعطل عمله." },
     { title: "3. دقة معلومات الطقس", content: "يتم تقديم بيانات الطقس كمعلومات إرشادية فقط. بينما نسعى جاهدين لعرض معلومات دقيقة ومحدثة، لا يمكن لـ MeteoAuMaroc.com ضمان الدقة المطلقة للتوقعات. لا تتخذ قرارات حاسمة بناءً على بياناتنا فقط." },
-    { title: "4. الملكية الفكرية", content: "محتوى MeteoAuMaroc.com (النصوص، التصميم، الشعار، الكود) هو ملك لـ MeteoAuMaroc ما لم يذكر خلاف ذلك. يمنع أي إعادة إنتاج أو توزيع أو استخدام تجاري دون إذن كتابي مسبق." },
+    { title: "4. الملكية الفكرية", content: "تظل نصوص MeteoAuMaroc وتصميمه وشعاره خاضعة لحقوق أصحابها. وتخضع بيانات الجهات الخارجية وشروطها لحقوقها الخاصة. لا ينقل إذن تضمين أداة الطقس هذه الحقوق." },
     { title: "5. حدود المسؤولية", content: "إلى أقصى حد يسمح به القانون المعمول به، لن يكون MeteoAuMaroc.com مسؤولاً عن أي أضرار مباشرة أو غير مباشرة أو عرضية أو تبعية ناتجة عن استخدام موقعنا أو عدم القدرة على استخدامه." },
   ],
   en: [
     { title: "1. Acceptance of Terms", content: "By accessing MeteoAuMaroc.com, you agree to be bound by these terms of use. If you do not accept these terms, please do not use our site." },
-    { title: "2. Use of the Site", content: "MeteoAuMaroc.com is intended for personal and non-commercial use. You agree not to use our site for illegal purposes, not to attempt to disrupt its operation, and not to copy our content without authorization." },
+    { title: "2. Use of the Site", content: "You may browse the pages and embed the weather widget as described in the widget builder, including on a business website. Do not use the site unlawfully or interfere with its operation." },
     { title: "3. Accuracy of Weather Information", content: "Weather data is provided for informational purposes only. While we strive to display accurate and up-to-date information, MeteoAuMaroc.com cannot guarantee the absolute accuracy of forecasts. Do not make critical decisions based solely on our data." },
-    { title: "4. Intellectual Property", content: "The content of MeteoAuMaroc.com (text, design, logo, code) is the property of MeteoAuMaroc unless otherwise stated. Any reproduction, distribution or commercial use without prior written authorization is prohibited." },
+    { title: "4. Intellectual Property", content: "MeteoAuMaroc's own text, design and logo remain subject to their owners' rights. Third-party data and materials remain subject to their providers' terms. Permission to embed our widget does not transfer those rights." },
     { title: "5. Limitation of Liability", content: "To the maximum extent permitted by applicable law, MeteoAuMaroc.com will not be liable for any direct, indirect, incidental or consequential damages resulting from the use or inability to use our site." },
   ]
 };
@@ -63,7 +63,7 @@ export default function TermsPage({ params }: Props) {
             {isAr ? "شروط الاستخدام" : locale === "en" ? "Terms of Use" : "Conditions d'Utilisation"}
           </h1>
           <p style={{ color: "rgba(255,255,255,0.7)", fontSize: "0.9375rem" }}>
-            {isAr ? "آخر تحديث: أبريل 2026" : locale === "en" ? "Last updated: April 2026" : "Dernière mise à jour : avril 2026"}
+            {isAr ? "آخر تحديث: 14 ديسمبر 2026" : locale === "en" ? "Last updated: 14 December 2026" : "Dernière mise à jour : 14 décembre 2026"}
           </p>
         </div>
         <div style={{ position: "absolute", bottom: -1, left: 0, right: 0, lineHeight: 0 }} aria-hidden>

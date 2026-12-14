@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import CityWeatherPage from "@/app/[locale]/cities/CityWeatherPage";
+import ForecastFocus from "@/app/[locale]/cities/ForecastFocus";
 import { MOROCCAN_CITIES } from "@/app/lib/cities";
 import { asLocale, localizedAlternates, localizedUrl } from "@/app/lib/site";
 import { getForecastData, getWeatherData } from "@/app/lib/openWeather";
+
+export const revalidate = 600;
 
 interface Props {
   params: { slug: string; locale: string };
@@ -29,27 +32,22 @@ export function generateMetadata({ params }: Props): Metadata {
   const locale = asLocale(params.locale);
   if (!city) return { title: "Ville introuvable | MeteoAuMaroc" };
 
-  const now = new Date();
-  const dateStrFr = new Intl.DateTimeFormat('fr', { day: 'numeric', month: 'long' }).format(now);
-  const dateStrEn = new Intl.DateTimeFormat('en', { month: 'long', day: 'numeric' }).format(now);
-  const dateStrAr = new Intl.DateTimeFormat('ar-MA', { day: 'numeric', month: 'long' }).format(now);
-
   const title = locale === "ar" 
-    ? `الطقس في ${city.nameAr || city.name} ساعة بساعة (${dateStrAr}) | MeteoAuMaroc`
+    ? `طقس ${city.nameAr || city.name} كل ثلاث ساعات | MeteoAuMaroc`
     : locale === "en"
-    ? `${city.name} Hourly Weather Forecast (${dateStrEn}) | MeteoAuMaroc`
-    : `Météo heure par heure à ${city.name} (${dateStrFr}) ☀️ Prévisions précises`;
+    ? `${city.name} Weather Every 3 Hours | MeteoAuMaroc`
+    : `Météo à ${city.name} toutes les 3 heures | Prévisions`;
     
   const description = locale === "ar"
-    ? `توقعات الطقس ساعة بساعة في ${city.nameAr || city.name}. تابع درجات الحرارة والأمطار وسرعة الرياح بالتفصيل لكل ساعة من اليوم.`
+    ? `توقعات الطقس كل ثلاث ساعات في ${city.nameAr || city.name}: الحرارة واحتمال المطر والرياح خلال اليوم القادم.`
     : locale === "en"
-    ? `Detailed hourly weather forecast for ${city.name}. Track temperature, rain, and wind speed hour by hour for today and tomorrow.`
-    : `Prévisions météo heure par heure à ${city.name}. Suivez avec précision les températures, la pluie et le vent pour chaque heure de la journée.`;
+    ? `Weather forecast every three hours for ${city.name}, with temperature, rain chance and wind for the next day.`
+    : `Prévisions météo toutes les trois heures à ${city.name} : température, risque de pluie et vent pour la journée à venir.`;
     
   const url = localizedUrl(locale, `/cities/${city.slug}/heure-par-heure`);
 
   return {
-    title, description,
+    title: { absolute: title }, description,
     alternates: localizedAlternates(locale, `/cities/${city.slug}/heure-par-heure`),
     openGraph: { title, description, url, type: "website", siteName: "MeteoAuMaroc" },
   };
@@ -67,7 +65,9 @@ export default async function HourlyPage({ params }: Props) {
 
   return (
     <>
+      <ForecastFocus city={city.name} slug={city.slug} locale={asLocale(locale)} forecast={initialForecast} mode="hourly" />
       <CityWeatherPage
+        isSubpage
         cityName={city.name}
         slug={city.slug}
         lat={city.lat}

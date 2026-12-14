@@ -5,9 +5,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { useLanguage } from "@/app/lib/LanguageContext";
 import AdUnit from "@/app/components/AdUnit";
-import { getCityClimate, MONTH_NAMES_FR, MONTH_NAMES_AR, MONTH_NAMES_EN } from "@/app/lib/monthlyClimate";
+import SavedPlaces from "@/app/components/SavedPlaces";
+import DayPlanner from "@/app/components/DayPlanner";
+import ForecastActions from "@/app/components/ForecastActions";
+import { CITY_GUIDANCE } from "@/app/lib/cityGuidance";
 
 interface WeatherData {
+  dt?: number;
+  timezone?: number;
   main: { temp: number; feels_like: number; humidity: number; temp_min: number; temp_max: number; pressure: number };
   weather: { description: string; icon: string; main: string }[];
   wind: { speed: number; deg: number };
@@ -39,6 +44,7 @@ interface Props {
   initialWeather?: WeatherData | null;
   initialForecast?: ForecastData | null;
   initialLocale?: string;
+  isSubpage?: boolean;
 }
 
 const LOCALE_MAP: Record<string, string> = { fr: "fr-FR", ar: "ar-MA", en: "en-GB" };
@@ -48,8 +54,8 @@ const windDir = (deg: number) => {
   return dirs[Math.round(deg / 45) % 8];
 };
 
-const secToHM = (sec: number, locale: string): string =>
-  new Date(sec * 1000).toLocaleTimeString(LOCALE_MAP[locale] ?? "fr-FR", { hour: "2-digit", minute: "2-digit" });
+const secToHM = (sec: number, offset: number): string =>
+  new Date((sec + offset) * 1000).toISOString().slice(11, 16);
 
 const dayLengthStr = (sunrise: number, sunset: number): string => {
   const secs = sunset - sunrise;
@@ -58,8 +64,7 @@ const dayLengthStr = (sunrise: number, sunset: number): string => {
   return `${h}h ${m}m`;
 };
 
-const comfortLabel = (temp: number, humidity: number, locale: string): { label: string; color: string } => {
-  const score = temp - (humidity - 40) * 0.15;
+const comfortLabel = (score: number, locale: string): { label: string; color: string } => {
   const fr = score < 10 ? ["Froid", "#60a5fa"] : score < 20 ? ["Agréable", "#4ade80"] : score < 30 ? ["Chaud", "#facc15"] : ["Très chaud", "#f87171"];
   const ar = score < 10 ? ["بارد", "#60a5fa"] : score < 20 ? ["مريح", "#4ade80"] : score < 30 ? ["دافئ", "#facc15"] : ["حار جداً", "#f87171"];
   const en = score < 10 ? ["Cold", "#60a5fa"] : score < 20 ? ["Comfortable", "#4ade80"] : score < 30 ? ["Warm", "#facc15"] : ["Very hot", "#f87171"];
@@ -80,7 +85,9 @@ export default function CityWeatherPage({
   initialWeather,
   initialForecast,
   initialLocale,
+  isSubpage = false,
 }: Props) {
+  const Heading = isSubpage ? "h2" : "h1";
   const { t, locale, formatTemp } = useLanguage();
   const [weather, setWeather] = useState<WeatherData | null>(initialWeather ?? null);
   const [forecast, setForecast] = useState<ForecastData | null>(initialForecast ?? null);
@@ -121,7 +128,7 @@ export default function CityWeatherPage({
     if (!forecast) return [];
     const byDay: Record<string, ForecastItem[]> = {};
     forecast.list.forEach((f) => {
-      const day = f.dt_txt.split(" ")[0];
+      const day = new Date((f.dt + (weather?.timezone ?? 0)) * 1000).toISOString().slice(0, 10);
       if (!byDay[day]) byDay[day] = [];
       byDay[day].push(f);
     });
@@ -132,38 +139,25 @@ export default function CityWeatherPage({
       const maxPop = Math.max(...items.map((i) => i.pop ?? 0));
       return { date, high, low, icon: noon.weather[0].icon, desc: noon.weather[0].description, pop: maxPop };
     });
-  }, [forecast]);
+  }, [forecast, weather?.timezone]);
 
-  const climate = useMemo(() => getCityClimate(slug), [slug]);
-  const monthNames = locale === "ar" ? MONTH_NAMES_AR : locale === "en" ? MONTH_NAMES_EN : MONTH_NAMES_FR;
-
-  // FAQs — city-specific, in 3 languages
-  const faqs = useMemo(() => {
-    const map = {
-      fr: [
-        { q: `Quelle est la météo actuelle à ${cityName} ?`, a: `Consultez la carte météo en temps réel en haut de cette page. Les données sont actualisées toutes les 10 minutes via OpenWeatherMap.` },
-        { q: `Quelle est la meilleure période pour visiter ${cityName} ?`, a: `La meilleure période correspond aux mois ${climate.bestMonths.map(i => monthNames[i]).join(", ")} selon les données climatiques historiques : températures douces, peu de pluie et beaucoup de soleil.` },
-        { q: `Quelle est la température moyenne à ${cityName} en été ?`, a: `En été (juin–août), les températures à ${cityName} atteignent ${climate.months[6].high}°C en moyenne. Les nuits restent autour de ${climate.months[6].low}°C.` },
-        { q: `Pleut-il beaucoup à ${cityName} ?`, a: `${cityName} reçoit en moyenne ${climate.months[0].rain} mm de pluie en janvier et seulement ${climate.months[6].rain} mm en juillet. La saison des pluies s'étend d'octobre à avril.` },
-        { q: `Comment est le vent à ${cityName} ?`, a: `Le vent varie selon les saisons. En général, ${cityName} bénéficie de vents modérés, plus fréquents en été. Consultez les données en temps réel ci-dessus pour les conditions actuelles.` },
-      ],
-      ar: [
-        { q: `ما هو الطقس الحالي في ${cityName}؟`, a: `راجع خريطة الطقس الفورية أعلى هذه الصفحة. يتم تحديث البيانات كل 10 دقائق عبر OpenWeatherMap.` },
-        { q: `ما هو أفضل وقت لزيارة ${cityName}؟`, a: `أفضل فترة هي أشهر ${climate.bestMonths.map(i => monthNames[i]).join("، ")} وفقاً للبيانات المناخية التاريخية: حرارة معتدلة، قليل من الأمطار وكثير من الشمس.` },
-        { q: `ما هي درجة الحرارة المتوسطة في ${cityName} صيفاً؟`, a: `في فصل الصيف (يونيو-أغسطس)، تصل درجات الحرارة في ${cityName} إلى ${climate.months[6].high}°م في المتوسط. تبقى الليالي حول ${climate.months[6].low}°م.` },
-        { q: `هل تكثر الأمطار في ${cityName}؟`, a: `تستقبل ${cityName} في المتوسط ${climate.months[0].rain} مم من الأمطار في يناير، و${climate.months[6].rain} مم فقط في يوليوز. موسم الأمطار يمتد من أكتوبر إلى أبريل.` },
-        { q: `كيف تكون الرياح في ${cityName}؟`, a: `تتفاوت الرياح حسب الفصول. بشكل عام تتمتع ${cityName} برياح معتدلة، أكثر تكراراً في الصيف. راجع البيانات الفورية أعلاه للأحوال الراهنة.` },
-      ],
-      en: [
-        { q: `What is the current weather in ${cityName}?`, a: `Check the real-time weather widget at the top of this page. Data is updated every 10 minutes via OpenWeatherMap.` },
-        { q: `What is the best time to visit ${cityName}?`, a: `The best period is ${climate.bestMonths.map(i => monthNames[i]).join(", ")} based on historical climate data: mild temperatures, little rain, and plenty of sunshine.` },
-        { q: `What is the average summer temperature in ${cityName}?`, a: `In summer (June–August), temperatures in ${cityName} average ${climate.months[6].high}°C. Nights stay around ${climate.months[6].low}°C.` },
-        { q: `Does it rain a lot in ${cityName}?`, a: `${cityName} receives an average of ${climate.months[0].rain} mm of rain in January and only ${climate.months[6].rain} mm in July. The rainy season runs from October to April.` },
-        { q: `How is the wind in ${cityName}?`, a: `Winds vary with the seasons. Generally, ${cityName} has moderate winds, more frequent in summer. Check the real-time data above for current conditions.` },
-      ],
-    };
-    return map[locale as "fr" | "ar" | "en"] ?? map.fr;
-  }, [cityName, climate, locale, monthNames]);
+  const faqs = {
+    fr: [
+      { q: `Quelle période couvre la prévision à ${cityName} ?`, a: `La page montre les conditions actuelles et environ cinq jours de prévisions OpenWeather par intervalles de trois heures. Les prévisions peuvent changer ; vérifiez-les avant votre départ.` },
+      { q: `Comment interpréter le risque de pluie à ${cityName} ?`, a: `Le pourcentage indiqué concerne un créneau de trois heures. Il ne représente ni la durée de pluie ni une quantité en millimètres. Comparez plusieurs créneaux successifs.` },
+      { q: `Cette page suffit-elle pour une activité à risque ?`, a: `Non. La prévision d'une ville peut différer de celle d'une plage, d'un col ou d'un quartier voisin. Consultez les bulletins officiels pour les alertes et les décisions de sécurité.` },
+    ],
+    en: [
+      { q: `How far ahead is the ${cityName} forecast?`, a: `This page shows current conditions and roughly five days of OpenWeather forecasts at three-hour intervals. Forecasts can change; check again before leaving.` },
+      { q: `What does rain chance mean for ${cityName}?`, a: `The percentage applies to one three-hour window. It is neither the duration of rain nor an amount in millimetres. Compare consecutive windows.` },
+      { q: `Is this page enough for safety decisions?`, a: `No. Conditions at a beach, mountain pass or nearby neighbourhood may differ. Consult official bulletins for warnings and safety decisions.` },
+    ],
+    ar: [
+      { q: `ما المدة التي تغطيها توقعات ${cityName}؟`, a: `تعرض الصفحة الحالة الحالية وتوقعات OpenWeather لنحو خمسة أيام بفواصل ثلاث ساعات. قد تتغير التوقعات؛ راجعها قبل الخروج.` },
+      { q: `كيف أفهم احتمال المطر في ${cityName}؟`, a: `تخص النسبة فترة من ثلاث ساعات، ولا تعبر عن مدة المطر أو كميته بالملم. قارن الفترات المتتابعة.` },
+      { q: `هل تكفي هذه الصفحة لاتخاذ قرار يتعلق بالسلامة؟`, a: `لا. قد تختلف أحوال الشاطئ أو الممر الجبلي أو حي مجاور. راجع النشرات الرسمية للتحذيرات وقرارات السلامة.` },
+    ],
+  }[locale as "fr" | "en" | "ar"];
 
   if (loading) {
     return (
@@ -181,25 +175,29 @@ export default function CityWeatherPage({
 
   if (error || !weather) {
     return (
-      <div style={{ padding: "5rem 1rem", textAlign: "center" }}>
+      <div className="container" style={{ padding: "4rem 1rem", maxWidth: 900, minHeight: "65vh" }}>
         <div style={{ fontSize: "3rem", marginBottom: "1rem" }}>⚠️</div>
-        <h2 style={{ marginBottom: "0.5rem" }}>Données indisponibles</h2>
+        <h1 style={{ marginBottom: "0.5rem" }}>{locale === "ar" ? `طقس ${cityName}` : locale === "en" ? `Weather in ${cityName}` : `Météo à ${cityName}`}</h1>
         <p style={{ color: "var(--color-text-muted)", marginBottom: "1.5rem" }}>
-          Impossible de charger la météo pour {cityName}.
+          {locale === "ar" ? "تعذر تحميل بيانات الطقس حالياً. حاول مجدداً بعد قليل." : locale === "en" ? "Weather data is unavailable right now. Please try again shortly." : "Les données météo sont indisponibles pour le moment. Réessayez dans quelques instants."}
         </p>
         <button onClick={fetchData} className="btn btn-primary" style={{ display: "inline-flex" }}>
           {locale === "ar" ? "إعادة المحاولة" : locale === "en" ? "Retry" : "Réessayer"}
         </button>
+        <div style={{ marginTop: "2rem", lineHeight: 1.8 }}><p>{locale === "ar" ? "تعرض هذه الصفحة عادة الحالة الحالية وتوقعات خمسة أيام من OpenWeather بفواصل ثلاث ساعات. قد تختلف الأحوال بين وسط المدينة والساحل أو الجبال المجاورة." : locale === "en" ? "This page normally shows current conditions and about five days of OpenWeather forecasts at three-hour intervals. Conditions can differ between the city centre, nearby coast and mountains." : "Cette page affiche normalement les conditions actuelles et environ cinq jours de prévisions OpenWeather par intervalles de trois heures. Le littoral et les reliefs voisins peuvent connaître d'autres conditions."}</p><Link href={`/${locale}/actualites/comprendre-previsions-meteo-maroc`}>{locale === "ar" ? "فهم التوقعات" : locale === "en" ? "How to read forecasts" : "Comprendre les prévisions"}</Link> · <Link href={`/${locale}/cities`}>{locale === "ar" ? "مدن أخرى" : locale === "en" ? "Other cities" : "Autres villes"}</Link></div>
       </div>
     );
   }
 
   const iconUrl = `https://openweathermap.org/img/wn/${weather.weather[0].icon}@4x.png`;
   const desc = weather.weather[0].description.charAt(0).toUpperCase() + weather.weather[0].description.slice(1);
-  const comfort = comfortLabel(weather.main.temp, weather.main.humidity, locale);
+  const comfort = comfortLabel(weather.main.feels_like, locale);
+  const night = weather.weather[0].icon.endsWith("n");
+  const rainy = ["Rain", "Drizzle", "Thunderstorm"].includes(weather.weather[0].main);
+  const atmosphere = night ? "linear-gradient(135deg,#111d36,#334568)" : rainy ? "linear-gradient(135deg,#243e4b,#587582)" : "linear-gradient(135deg,#164859,#286c7b,#458e99)";
 
   // Sunrise/sunset arc calculation
-  const now = Date.now() / 1000;
+  const now = weather.dt ?? weather.sys.sunrise;
   const totalDay = weather.sys.sunset - weather.sys.sunrise;
   const elapsed  = Math.min(Math.max(now - weather.sys.sunrise, 0), totalDay);
   const sunPct   = totalDay > 0 ? (elapsed / totalDay) * 100 : 0;
@@ -221,10 +219,14 @@ export default function CityWeatherPage({
       </div>
 
       <div className="container" style={{ maxWidth: 900, paddingTop: "2rem", paddingBottom: "4rem" }}>
+        <SavedPlaces slug={slug} />
+        <ForecastActions city={cityName} temperature={weather.main.temp} description={desc} />
+        {CITY_GUIDANCE[slug] && <section style={{ background: "var(--color-surface)", border: "1px solid var(--color-border)", borderRadius: "var(--radius-lg)", padding: "1.4rem", marginBottom: "1.5rem", lineHeight: 1.75 }}><h2 style={{ fontSize: "1.1rem", margin: "0 0 .5rem" }}>{locale === "ar" ? `نصيحة محلية لـ ${cityName}` : locale === "en" ? `Planning around ${cityName}'s weather` : `Préparer sa journée à ${cityName}`}</h2><p style={{ margin: "0 0 .7rem" }}>{CITY_GUIDANCE[slug][locale as "fr" | "en" | "ar"]}</p><Link href={CITY_GUIDANCE[slug].related === "marine" ? `/${locale}/meteo-marine/${slug}` : `/${locale}/morocco-climate-guide`} style={{ color: "var(--color-primary)", fontWeight: 600 }}>{CITY_GUIDANCE[slug].related === "marine" ? (locale === "ar" ? "توقعات البحر" : locale === "en" ? "Marine forecast" : "Prévisions marines") : (locale === "ar" ? "مناخ المغرب" : locale === "en" ? "Morocco climate guide" : "Guide climatique du Maroc")} →</Link></section>}
 
         {/* ── Hero weather card ─────────────────────────────── */}
         <div style={{
-          background: "linear-gradient(135deg, #0c4a6e 0%, #0369a1 50%, #0ea5e9 100%)",
+          background: atmosphere,
+          fontVariantNumeric: "tabular-nums",
           borderRadius: "var(--radius-xl)",
           overflow: "hidden",
           marginBottom: "1.5rem",
@@ -234,15 +236,15 @@ export default function CityWeatherPage({
           {/* Top bar */}
           <div style={{ padding: "1rem 1.75rem", background: "rgba(0,0,0,0.18)", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem", borderBottom: "1px solid rgba(255,255,255,0.1)" }}>
             <div>
-              <h1 style={{ fontSize: "1.375rem", fontWeight: 800, margin: 0, color: "#fff" }}>
+              <Heading style={{ fontSize: "1.375rem", fontWeight: 800, margin: 0, color: "#fff" }}>
                 {locale === "ar" ? `طقس ${cityName}` : locale === "en" ? `Weather in ${cityName}` : `Météo à ${cityName}`}
-              </h1>
+              </Heading>
               <p style={{ fontSize: "0.8rem", color: "rgba(255,255,255,0.65)", margin: "0.15rem 0 0" }}>
-                {region} · {new Date().toLocaleDateString(dateLocale, { weekday: "long", day: "numeric", month: "long" })}
+                {region} · {new Date(((weather.dt ?? weather.sys.sunrise) + (weather.timezone ?? 0)) * 1000).toLocaleDateString(dateLocale, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })}
               </p>
             </div>
             <span style={{ background: "rgba(255,255,255,0.12)", border: "1px solid rgba(255,255,255,0.2)", borderRadius: "var(--radius-full)", padding: "0.3rem 0.75rem", fontSize: "0.75rem", fontWeight: 600 }}>
-              🟢 {t("city.live")}
+              {locale === "ar" ? "آخر رصد" : locale === "en" ? "Latest observation" : "Dernier relevé"}
             </span>
           </div>
 
@@ -268,8 +270,8 @@ export default function CityWeatherPage({
                 { icon: "💨", label: t("weather.wind"),        val: `${weather.wind.speed} m/s ${windDir(weather.wind.deg)}` },
                 { icon: "👁️", label: t("weather.visibility"), val: `${(weather.visibility / 1000).toFixed(0)} km` },
                 { icon: "🌡️", label: t("weather.pressure"),   val: `${weather.main.pressure} hPa` },
-                { icon: "🌅", label: t("weather.sunrise"),     val: secToHM(weather.sys.sunrise, locale) },
-                { icon: "🌇", label: t("weather.sunset"),      val: secToHM(weather.sys.sunset, locale) },
+                { icon: "🌅", label: t("weather.sunrise"),     val: secToHM(weather.sys.sunrise, weather.timezone ?? 0) },
+                { icon: "🌇", label: t("weather.sunset"),      val: secToHM(weather.sys.sunset, weather.timezone ?? 0) },
               ].map((s) => (
                 <div key={s.label} style={{ background: "rgba(255,255,255,0.1)", borderRadius: "var(--radius-sm)", padding: "0.625rem 0.5rem", textAlign: "center", border: "1px solid rgba(255,255,255,0.12)" }}>
                   <div style={{ fontSize: "1.1rem" }}>{s.icon}</div>
@@ -282,10 +284,9 @@ export default function CityWeatherPage({
 
           {/* Min/Max + comfort bar */}
           <div style={{ padding: "0.75rem 1.75rem", background: "rgba(0,0,0,0.12)", display: "flex", flexWrap: "wrap", gap: "1.5rem", borderTop: "1px solid rgba(255,255,255,0.1)", fontSize: "0.875rem", color: "rgba(255,255,255,0.7)", alignItems: "center" }}>
-            <span>⬆️ {t("city.maxToday")}: <strong style={{ color: "#fff" }}>{formatTemp(weather.main.temp_max)}</strong></span>
-            <span>⬇️ {t("city.minToday")}: <strong style={{ color: "#fff" }}>{formatTemp(weather.main.temp_min)}</strong></span>
+            <span>OpenWeather · {weather.dt ? secToHM(weather.dt, weather.timezone ?? 0) : "—"}</span>
             <span style={{ marginLeft: "auto", background: "rgba(255,255,255,0.12)", borderRadius: "var(--radius-full)", padding: "0.2rem 0.75rem", fontWeight: 700, color: comfort.color, border: `1px solid ${comfort.color}40` }}>
-              {t("city.tips.comfort")}: {comfort.label}
+              {t("weather.feelsLike")}: {formatTemp(weather.main.feels_like)} · {comfort.label}
             </span>
           </div>
         </div>
@@ -307,7 +308,7 @@ export default function CityWeatherPage({
           <div className="sun-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", textAlign: "center", gap: "1rem" }}>
             <div>
               <div style={{ fontSize: "0.75rem", color: "var(--color-text-muted)", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "0.3rem" }}>{t("weather.sunrise")}</div>
-              <div style={{ fontSize: "1.5rem", fontWeight: 800, color: "#f59e0b" }}>{secToHM(weather.sys.sunrise, locale)}</div>
+              <div style={{ fontSize: "1.5rem", fontWeight: 800, color: "#f59e0b" }}>{secToHM(weather.sys.sunrise, weather.timezone ?? 0)}</div>
             </div>
             <div>
               <div style={{ fontSize: "0.75rem", color: "var(--color-text-muted)", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "0.3rem" }}>{t("city.sun.dayLength")}</div>
@@ -315,7 +316,7 @@ export default function CityWeatherPage({
             </div>
             <div>
               <div style={{ fontSize: "0.75rem", color: "var(--color-text-muted)", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "0.3rem" }}>{t("weather.sunset")}</div>
-              <div style={{ fontSize: "1.5rem", fontWeight: 800, color: "#f97316" }}>{secToHM(weather.sys.sunset, locale)}</div>
+              <div style={{ fontSize: "1.5rem", fontWeight: 800, color: "#f97316" }}>{secToHM(weather.sys.sunset, weather.timezone ?? 0)}</div>
             </div>
           </div>
         </div>
@@ -372,9 +373,9 @@ export default function CityWeatherPage({
                   {t("city.hourlyDetail")} · {new Date(selectedDate + "T12:00:00").toLocaleDateString(dateLocale, { weekday: "long", day: "numeric", month: "long" })}
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(100px, 1fr))", gap: "0.75rem", padding: "1rem 1.5rem 1.5rem" }}>
-                  {forecast!.list.filter((f) => f.dt_txt.split(" ")[0] === selectedDate).map((f, i) => (
+                  {forecast!.list.filter((f) => new Date((f.dt + (weather.timezone ?? 0)) * 1000).toISOString().slice(0, 10) === selectedDate).map((f, i) => (
                     <div key={i} className="card" style={{ padding: "0.875rem", textAlign: "center", background: "var(--color-bg)" }}>
-                      <p style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--color-primary)", margin: "0 0 0.4rem" }}>{f.dt_txt.split(" ")[1].slice(0, 5)}</p>
+                      <p style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--color-primary)", margin: "0 0 0.4rem" }}>{secToHM(f.dt, weather.timezone ?? 0)}</p>
                       <Image src={`https://openweathermap.org/img/wn/${f.weather[0].icon}@2x.png`} alt={f.weather[0].description} width={44} height={44} style={{ margin: "0 auto" }} />
                       <p style={{ fontSize: "1.1rem", fontWeight: 800, color: "var(--color-text)", margin: "0.2rem 0 0" }}>{formatTemp(f.main.temp)}</p>
                       <p style={{ fontSize: "0.7rem", color: "var(--color-text-muted)", margin: "0.1rem 0 0" }}>💨 {f.wind.speed} m/s</p>
@@ -398,73 +399,7 @@ export default function CityWeatherPage({
         {/* Ad */}
         <AdUnit slot="3456789012" format="horizontal" style={{ margin: "0 0 1.5rem" }} />
 
-        {/* ── Monthly climate table ─────────────────────────── */}
-        <div style={{ background: "var(--color-surface)", border: "1px solid var(--color-border)", borderRadius: "var(--radius-lg)", overflow: "hidden", marginBottom: "1.5rem", boxShadow: "var(--shadow-sm)" }}>
-          <div style={{ padding: "1.125rem 1.5rem", borderBottom: "1px solid var(--color-border)", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "0.75rem" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-              <span style={{ fontSize: "1rem" }}>📊</span>
-              <h2 style={{ fontSize: "1rem", fontWeight: 700, margin: 0 }}>{t("city.climate")} — {cityName}</h2>
-            </div>
-            <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-              <span style={{ fontSize: "0.78rem", color: "var(--color-text-muted)", background: "var(--color-bg)", border: "1px solid var(--color-border)", borderRadius: "var(--radius-full)", padding: "0.25rem 0.75rem", fontWeight: 600 }}>
-                {t("city.climate.type")}: {locale === "ar" ? climate.labelAr : locale === "en" ? climate.labelEn : climate.label}
-              </span>
-              <span style={{ fontSize: "0.78rem", color: "var(--color-primary)", background: "var(--color-primary-light)", border: "1px solid var(--color-primary)", borderRadius: "var(--radius-full)", padding: "0.25rem 0.75rem", fontWeight: 600 }}>
-                ⭐ {t("city.climate.bestTime")}: {climate.bestMonths.map(i => monthNames[i]).join(", ")}
-              </span>
-            </div>
-          </div>
-
-          {/* Visual bar chart + table */}
-          <div className="climate-table-wrap" style={{ overflowX: "auto" }}>
-            {/* Bar chart */}
-            <div style={{ display: "flex", alignItems: "flex-end", gap: 2, padding: "1.5rem 1.5rem 0.5rem", minWidth: 640, height: 100 }}>
-              {climate.months.map((m, i) => {
-                const maxHigh = Math.max(...climate.months.map(x => x.high));
-                const barH = Math.max(6, (m.high / maxHigh) * 80);
-                const isBest = climate.bestMonths.includes(i);
-                return (
-                  <div key={i} title={`${monthNames[i]}: ${m.high}°C / ${m.low}°C`} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }}>
-                    <div style={{ fontSize: "0.6rem", fontWeight: 700, color: isBest ? "var(--color-primary)" : "var(--color-text-muted)" }}>{m.high}°</div>
-                    <div style={{ width: "100%", height: barH, borderRadius: "4px 4px 0 0", background: isBest ? "var(--color-primary)" : "var(--color-border)", transition: "background 0.2s" }} />
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Data table */}
-            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.8125rem", minWidth: 640 }}>
-              <thead>
-                <tr style={{ background: "var(--color-bg)" }}>
-                  <th style={{ padding: "0.6rem 0.75rem", textAlign: locale === "ar" ? "right" : "left", fontWeight: 700, color: "var(--color-text-muted)", borderBottom: "1px solid var(--color-border)", borderTop: "1px solid var(--color-border)" }}>
-                    {locale === "ar" ? "الشهر" : locale === "en" ? "Month" : "Mois"}
-                  </th>
-                  {[t("city.climate.high"), t("city.climate.low"), t("city.climate.rain"), t("city.climate.sun")].map((h) => (
-                    <th key={h} style={{ padding: "0.6rem 0.5rem", textAlign: "center", fontWeight: 700, color: "var(--color-text-muted)", borderBottom: "1px solid var(--color-border)", borderTop: "1px solid var(--color-border)" }}>{h}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {climate.months.map((m, i) => {
-                  const isBest = climate.bestMonths.includes(i);
-                  return (
-                    <tr key={i} style={{ background: isBest ? "var(--color-primary-light)" : i % 2 === 0 ? "var(--color-surface)" : "var(--color-bg)", borderBottom: "1px solid var(--color-border)" }}>
-                      <td style={{ padding: "0.6rem 0.75rem", fontWeight: isBest ? 700 : 500, color: isBest ? "var(--color-primary)" : "var(--color-text)", display: "flex", alignItems: "center", gap: "0.4rem" }}>
-                        {isBest && <span style={{ fontSize: "0.6rem" }}>⭐</span>}
-                        {monthNames[i]}
-                      </td>
-                      <td style={{ padding: "0.6rem 0.5rem", textAlign: "center", fontWeight: 700, color: "#f87171" }}>{m.high}°</td>
-                      <td style={{ padding: "0.6rem 0.5rem", textAlign: "center", fontWeight: 700, color: "#60a5fa" }}>{m.low}°</td>
-                      <td style={{ padding: "0.6rem 0.5rem", textAlign: "center", color: "var(--color-text-muted)" }}>{m.rain}</td>
-                      <td style={{ padding: "0.6rem 0.5rem", textAlign: "center", color: "#fbbf24", fontWeight: 600 }}>{m.sun}☀️</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
+        {forecast && <DayPlanner slots={forecast.list} offset={weather.timezone ?? 0} />}
         {/* ── City description (SEO) ────────────────────────── */}
         <div style={{ background: "var(--color-surface)", border: "1px solid var(--color-border)", borderRadius: "var(--radius-lg)", padding: "1.5rem 1.75rem", marginBottom: "1.5rem", boxShadow: "var(--shadow-sm)" }}>
           <h2 style={{ fontSize: "1.125rem", fontWeight: 700, marginBottom: "0.75rem", color: "var(--color-text)" }}>
@@ -472,10 +407,10 @@ export default function CityWeatherPage({
           </h2>
           <p style={{ color: "var(--color-text-muted)", lineHeight: 1.85, fontSize: "0.9375rem", margin: 0 }}>
             {locale === "ar" 
-              ? (descriptionAr || `اطلع على توقعات الطقس الشاملة والمفصلة لمدينة ${cityName}، بما في ذلك درجة الحرارة والأمطار والرياح والرطوبة للأيام الـ 15 القادمة.`) 
+              ? (descriptionAr || `اطلع على حالة الطقس الحالية وتوقعات خمسة أيام في ${cityName}، بما في ذلك الحرارة والأمطار والرياح والرطوبة.`)
               : locale === "en" 
-              ? (descriptionEn || `Get complete and detailed weather forecasts for ${cityName}, including temperature, rain, wind, and humidity for the next 15 days.`) 
-              : (description || `Retrouvez les prévisions météorologiques complètes et détaillées pour ${cityName}, incluant la température, la pluie, le vent et l'humidité pour les 15 prochains jours.`)}
+              ? (descriptionEn || `See current conditions and a five-day forecast for ${cityName}, including temperature, rain, wind and humidity.`)
+              : (description || `Retrouvez les conditions actuelles et les prévisions à cinq jours pour ${cityName} : température, pluie, vent et humidité.`)}
           </p>
         </div>
 
@@ -511,11 +446,6 @@ export default function CityWeatherPage({
             {locale === "ar" ? `المزيد من التوقعات لـ ${cityName}` : locale === "en" ? `More Forecasts for ${cityName}` : `Plus de prévisions pour ${cityName}`}
           </h2>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "0.875rem" }}>
-            <Link href={`/${locale}/cities/${slug}/15-jours`} style={{ display: "block", background: "var(--color-bg)", border: "1px solid var(--color-border)", padding: "1rem", borderRadius: "var(--radius-md)", textDecoration: "none", transition: "border-color 0.2s" }} className="forecast-link">
-              <div style={{ fontWeight: 700, color: "var(--color-primary)", fontSize: "0.9rem" }}>
-                📅 {locale === "ar" ? "توقعات 15 يوماً" : locale === "en" ? "15-Day Forecast" : "Météo 15 jours"}
-              </div>
-            </Link>
             <Link href={`/${locale}/cities/${slug}/heure-par-heure`} style={{ display: "block", background: "var(--color-bg)", border: "1px solid var(--color-border)", padding: "1rem", borderRadius: "var(--radius-md)", textDecoration: "none", transition: "border-color 0.2s" }} className="forecast-link">
               <div style={{ fontWeight: 700, color: "var(--color-primary)", fontSize: "0.9rem" }}>
                 ⏱️ {locale === "ar" ? "ساعة بساعة" : locale === "en" ? "Hourly Forecast" : "Heure par heure"}

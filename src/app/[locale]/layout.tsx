@@ -67,12 +67,8 @@ export function generateMetadata({
   const copy = HOME_COPY[locale];
   const url = localizedUrl(locale);
 
-  // Dynamic Date string (e.g. "Septembre 2026")
-  const now = new Date();
-  const dateStr = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(now);
-  const capitalizedDateStr = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
   const baseTitle = copy.title.split(" | ")[0];
-  const dynamicTitle = `${baseTitle} (${capitalizedDateStr})`;
+  const dynamicTitle = baseTitle;
 
   return {
     metadataBase: new URL(BASE_URL),

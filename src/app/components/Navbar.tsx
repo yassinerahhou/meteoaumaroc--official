@@ -51,7 +51,7 @@ export default function Navbar() {
   const navLinks = [
     { href: `/${locale}`,            label: t("nav.home")    },
     { href: `/${locale}/cities`,      label: t("nav.cities")  },
-    { href: `/${locale}/actualites`,  label: locale === "ar" ? "الأخبار" : locale === "en" ? "News" : "Actualités" },
+    { href: `/${locale}/actualites`,  label: locale === "ar" ? "أدلة الطقس" : locale === "en" ? "Guides" : "Guides" },
     { href: `/${locale}/radar`,       label: locale === "ar" ? "رادار" : locale === "en" ? "Radar" : "Radar" },
     { href: `/${locale}/meteo-marine`,label: locale === "ar" ? "البحر" : locale === "en" ? "Marine" : "Marine" },
     { href: `/${locale}/qualite-air`, label: locale === "ar" ? "التلوث" : locale === "en" ? "AQI" : "Qualité de l'Air" },

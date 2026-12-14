@@ -74,6 +74,7 @@ export default function Search(): JSX.Element {
   const [recentCities, setRecentCities] = useState<RecentCityItem[]>([]);
   const [selectedDate, setSelectedDate] = useState<string>("");
   const [isLoading, setIsLoading] = useState(false);
+  const [searchError, setSearchError] = useState(false);
   const [isFetchingOptions, setIsFetchingOptions] = useState(false);
   const [isGeoLocating, setIsGeoLocating] = useState(false);
 
@@ -165,6 +166,7 @@ export default function Search(): JSX.Element {
   };
 
   const getForecast = async (selectedCity: optionType): Promise<void> => {
+    setSearchError(false);
     setIsLoading(true);
     setOptions([]);
     try {
@@ -174,6 +176,7 @@ export default function Search(): JSX.Element {
       ]);
 
       if (!weatherRes.ok || !forecastRes.ok) {
+        setSearchError(true);
         console.error("Weather API error:", weatherRes.status, forecastRes.status);
         return;
       }
@@ -183,6 +186,7 @@ export default function Search(): JSX.Element {
 
       // Validate that we got real weather data (not an error object)
       if (!wd.weather || !Array.isArray(wd.weather) || !wd.main) {
+        setSearchError(true);
         console.error("Invalid weather data received:", wd);
         return;
       }
@@ -192,11 +196,12 @@ export default function Search(): JSX.Element {
         { city: selectedCity, weather: wd },
       ].slice(-3);
       setRecentCities(updated);
-      localStorage.setItem("recentCities", JSON.stringify(updated));
+      try { localStorage.setItem("recentCities", JSON.stringify(updated)); } catch { /* Weather remains usable without browser storage. */ }
       setWeatherData(wd);
       setForecastData(fd);
       setSelectedDate("");
     } catch (err) {
+      setSearchError(true);
       console.error("Failed to fetch forecast:", err);
     } finally {
       setIsLoading(false);
@@ -264,6 +269,7 @@ export default function Search(): JSX.Element {
 
   return (
     <>
+      {searchError && <p role="alert">{locale === "ar" ? "تعذر تحميل الطقس. حاول مجدداً." : locale === "en" ? "Weather could not be loaded. Please try again." : "Impossible de charger la météo. Veuillez réessayer."}</p>}
       {/* ── Search Bar ───────────────────────────────────────── */}
       <div
         ref={wrapperRef}

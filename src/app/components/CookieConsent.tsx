@@ -44,21 +44,21 @@ export default function CookieConsent() {
   const TEXTS: Record<string, CookieConsentTranslations> = {
     fr: {
       title: "Confidentialité & Cookies",
-      desc: "Avec votre accord, nous et Google utilisons des cookies pour mesurer l'audience et personnaliser les annonces. Vous pouvez refuser ; les fonctions essentielles du site restent disponibles.",
+      desc: "Avec votre accord, Google Analytics mesure l'audience. Les annonces AdSense sont actuellement désactivées. Vous pouvez refuser ; les fonctions essentielles restent disponibles.",
       policy: "Politique de confidentialité",
       accept: "Tout accepter",
       decline: "Refuser",
     },
     ar: {
       title: "الخصوصية وملفات تعريف الارتباط",
-      desc: "بموافقتك، نستخدم نحن وGoogle ملفات تعريف الارتباط لقياس الجمهور وتخصيص الإعلانات. يمكنك الرفض، وستبقى الوظائف الأساسية للموقع متاحة.",
+      desc: "بموافقتك، تقيس Google Analytics الجمهور. إعلانات AdSense معطلة حالياً. يمكنك الرفض، وستبقى الوظائف الأساسية متاحة.",
       policy: "سياسة الخصوصية",
       accept: "قبول الكل",
       decline: "رفض",
     },
     en: {
       title: "Privacy & Cookies",
-      desc: "With your consent, we and Google use cookies to measure audiences and personalize ads. You can refuse; essential site features remain available.",
+      desc: "With your consent, Google Analytics measures site traffic. AdSense ads are currently disabled. You can refuse; essential features remain available.",
       policy: "Privacy Policy",
       accept: "Accept All",
       decline: "Reject",

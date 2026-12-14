@@ -24,8 +24,8 @@ export default function AllCitiesPage() {
     locale === "ar"
       ? `${MOROCCAN_CITIES.length} مدينة مغطاة — توقعات فورية`
       : locale === "en"
-      ? `${MOROCCAN_CITIES.length} cities covered — real-time forecasts`
-      : `${MOROCCAN_CITIES.length} villes couvertes — prévisions en temps réel`;
+      ? `${MOROCCAN_CITIES.length} cities covered — current conditions and 5-day forecasts`
+      : `${MOROCCAN_CITIES.length} villes couvertes — météo actuelle et prévisions à 5 jours`;
 
   const citiesLabel = (n: number) =>
     locale === "ar"

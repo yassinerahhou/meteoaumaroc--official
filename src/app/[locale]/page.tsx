@@ -1,14 +1,15 @@
 import dynamic from "next/dynamic";
 import Hero from "@/app/components/Hero";
+import SavedPlaces from "@/app/components/SavedPlaces";
 import AlertBanner from "@/app/components/AlertBanner";
 import CitiesSection from "@/app/components/CitiesSection";
+import HomepageDescription from "@/app/components/HomepageDescription";
 
 // Lazy-load heavy widgets — improves initial page load (Step 6 performance)
 const MoroccoWeekSummary = dynamic(() => import("@/app/components/MoroccoWeekSummary"), { ssr: false });
 const AirQualityWidget   = dynamic(() => import("@/app/components/AirQualityWidget"),   { ssr: false });
 const PrayerTimesWidget  = dynamic(() => import("@/app/components/PrayerTimesWidget"),  { ssr: false });
 const SeasonalTips       = dynamic(() => import("@/app/components/SeasonalTips"),       { ssr: false });
-const HomepageDescription = dynamic(() => import("@/app/components/HomepageDescription"), { ssr: false });
 
 export default function Home() {
   return (
@@ -18,6 +19,7 @@ export default function Home() {
 
       {/* Hero + search */}
       <Hero />
+      <div className="container"><SavedPlaces /></div>
 
       {/* Morocco-wide week summary */}
       <section style={{ contentVisibility: "auto", containIntrinsicSize: "900px" }}>

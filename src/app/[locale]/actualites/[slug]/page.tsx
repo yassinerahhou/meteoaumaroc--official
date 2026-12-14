@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { asLocale } from "@/app/lib/site";
+import { notFound, permanentRedirect } from "next/navigation";
+import { asLocale, localizedAlternates } from "@/app/lib/site";
 import { ARTICLES } from "@/app/lib/articles";
 import Link from "next/link";
 import AuthorBio from "@/app/components/AuthorBio";
@@ -26,8 +26,9 @@ export function generateMetadata({ params }: Props): Metadata {
   if (!article) return { title: "Introuvable" };
 
   return {
-    title: `${article.title[locale]} | MeteoAuMaroc`,
+    title: { absolute: `${article.title[locale]} | MeteoAuMaroc` },
     description: article.excerpt[locale],
+    alternates: localizedAlternates(locale, `/actualites/${article.slug}`),
     openGraph: {
       type: "article",
       publishedTime: article.date,
@@ -36,22 +37,24 @@ export function generateMetadata({ params }: Props): Metadata {
 }
 
 export default function ArticlePage({ params }: Props) {
+  if (params.slug === "meteo-ramadan-2026") {
+    permanentRedirect(`/${asLocale(params.locale)}/actualites/comprendre-previsions-meteo-maroc`);
+  }
   const article = ARTICLES.find(a => a.slug === params.slug);
   if (!article) notFound();
 
   const locale = asLocale(params.locale);
 
-  // Schema for Google News / Articles
+  // Structured data for the editorial article.
   const articleSchema = {
     "@context": "https://schema.org",
-    "@type": "NewsArticle",
+    "@type": "Article",
     headline: article.title[locale],
-    image: [`https://www.meteoaumaroc.com${article.image}`],
     datePublished: article.date,
     dateModified: article.date,
     author: [{
-      "@type": "Person",
-      name: "Yassine Rahhou",
+      "@type": "Organization",
+      name: "MeteoAuMaroc",
       url: "https://www.meteoaumaroc.com"
     }]
   };
@@ -80,10 +83,6 @@ export default function ArticlePage({ params }: Props) {
           {article.excerpt[locale]}
         </p>
       </header>
-
-      <div style={{ width: "100%", height: "400px", background: "var(--color-surface)", borderRadius: "var(--radius-xl)", marginBottom: "3rem", display: "flex", alignItems: "center", justifyContent: "center", border: "1px dashed var(--color-border)" }}>
-        <span style={{ fontSize: "4rem" }}>📸</span>
-      </div>
 
       <div style={{ fontSize: "1.1rem", lineHeight: 1.8, color: "var(--color-text)", marginBottom: "4rem" }} className="prose">
         {article.content[locale]}

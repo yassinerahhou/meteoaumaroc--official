@@ -8,28 +8,28 @@ interface Props {
 
 const cookieTypes = [
   {
-    name: "Essential Cookies",
-    description: "Necessary for the site's operation. They allow remembering your preferences (language, theme, temperature unit).",
+    name: "Local storage",
+    description: "Stores your consent choice and optional site preferences on this device.",
     canDisable: false,
-    examples: ["theme", "locale", "tempUnit"],
+    examples: ["cookie-consent", "theme", "tempUnit", "recentCities"],
     iconBg: "rgba(34, 197, 94, 0.1)",
     iconColor: "#16a34a",
     iconPath: "🛠️",
   },
   {
     name: "Analytical Cookies",
-    description: "Used to understand how visitors use the site. This data is anonymous and helps us improve the user experience.",
+    description: "Google Analytics loads only after you accept. Its data is not described as anonymous.",
     canDisable: true,
-    examples: ["_ga", "_ga_*", "_gid"],
+    examples: ["_ga", "_ga_*"],
     iconBg: "rgba(59, 130, 246, 0.1)",
     iconColor: "#2563eb",
     iconPath: "📊",
   },
   {
     name: "Advertising Cookies",
-    description: "Used by Google to display relevant ads based on your visits to this and other sites.",
+    description: "Google AdSense is disabled while the site awaits approval. If enabled later, ad requests will depend on your consent choice.",
     canDisable: true,
-    examples: ["__gads", "__gpi", "DSID", "IDE"],
+    examples: ["__gads", "__gpi"],
     iconBg: "rgba(245, 158, 11, 0.1)",
     iconColor: "#d97706",
     iconPath: "📢",
@@ -52,19 +52,19 @@ export function generateMetadata({ params }: Props): Metadata {
 
 const COOKIE_TYPES_CONTENT = {
   fr: [
-    { name: "Cookies essentiels", description: "Indispensables au fonctionnement du site. Ils permettent de mémoriser vos préférences (langue, thème, unité de température).", canDisable: false, examples: ["theme", "locale", "tempUnit"] },
-    { name: "Cookies analytiques", description: "Utilisés pour comprendre comment les visiteurs utilisent le site. Ces données sont anonymes et nous aident à améliorer l'expérience utilisateur.", canDisable: true, examples: ["_ga", "_ga_*", "_gid"] },
-    { name: "Cookies publicitaires (Google AdSense)", description: "Google et ses partenaires utilisent des cookies pour diffuser des annonces basées sur vos visites antérieures sur ce site ou d'autres sites. Vous pouvez désactiver la publicité personnalisée dans les paramètres de Google.", canDisable: true, examples: ["__gads", "__gpi", "DSID", "IDE"] },
+    { name: "Stockage local", description: "Mémorise votre choix de consentement et vos préférences sur cet appareil. Ces valeurs sont stockées principalement dans le navigateur, pas toutes dans des cookies.", canDisable: false, examples: ["cookie-consent", "theme", "tempUnit", "recentCities"] },
+    { name: "Mesure d'audience", description: "Google Analytics se charge uniquement après votre accord. Nous ne présentons pas ses données comme anonymes.", canDisable: true, examples: ["_ga", "_ga_*"] },
+    { name: "Publicité Google", description: "AdSense reste désactivé pendant l'examen du site. Si les annonces sont activées plus tard, leur chargement dépendra de votre choix de consentement.", canDisable: true, examples: ["__gads", "__gpi"] },
   ],
   ar: [
-    { name: "ملفات تعريف الارتباط الأساسية", description: "ضرورية لتشغيل الموقع. تسمح بتذكر تفضيلاتك (اللغة، المظهر، وحدة الحرارة).", canDisable: false, examples: ["theme", "locale", "tempUnit"] },
-    { name: "ملفات تعريف الارتباط التحليلية", description: "تستخدم لفهم كيفية استخدام الزوار للموقع. هذه البيانات مجهولة وتساعدنا في تحسين تجربة المستخدم.", canDisable: true, examples: ["_ga", "_ga_*", "_gid"] },
-    { name: "ملفات تعريف الارتباط الإعلانية (Google AdSense)", description: "تستخدم جوجل وشركاؤها ملفات تعريف الارتباط لعرض الإعلانات بناءً على زياراتك لهذا الموقع أو مواقع أخرى. يمكنك تعطيل الإعلانات المخصصة في إعدادات جوجل.", canDisable: true, examples: ["__gads", "__gpi", "DSID", "IDE"] },
+    { name: "التخزين المحلي", description: "يحفظ اختيار الموافقة وتفضيلات الموقع على هذا الجهاز. تُحفظ أغلب هذه القيم في المتصفح وليست كلها ملفات تعريف ارتباط.", canDisable: false, examples: ["cookie-consent", "theme", "tempUnit", "recentCities"] },
+    { name: "قياس الجمهور", description: "لا تُحمّل خدمة Google Analytics إلا بعد موافقتك. لا نصف بياناتها بأنها مجهولة الهوية.", canDisable: true, examples: ["_ga", "_ga_*"] },
+    { name: "إعلانات Google", description: "تبقى AdSense معطلة أثناء مراجعة الموقع. إذا فُعّلت الإعلانات لاحقاً فسيعتمد تحميلها على اختيار الموافقة.", canDisable: true, examples: ["__gads", "__gpi"] },
   ],
   en: [
-    { name: "Essential Cookies", description: "Necessary for the site's operation. They allow remembering your preferences (language, theme, temperature unit).", canDisable: false, examples: ["theme", "locale", "tempUnit"] },
-    { name: "Analytical Cookies", description: "Used to understand how visitors use the site. This data is anonymous and helps us improve the user experience.", canDisable: true, examples: ["_ga", "_ga_*", "_gid"] },
-    { name: "Advertising Cookies (Google AdSense)", description: "Google and its partners use cookies to serve ads based on your prior visits to this or other websites. You may opt out of personalized advertising by visiting Google Ad Settings.", canDisable: true, examples: ["__gads", "__gpi", "DSID", "IDE"] },
+    { name: "Local storage", description: "Remembers your consent choice and site preferences on this device. Most of these values are stored in the browser rather than cookies.", canDisable: false, examples: ["cookie-consent", "theme", "tempUnit", "recentCities"] },
+    { name: "Audience measurement", description: "Google Analytics loads only after you accept. We do not describe its data as anonymous.", canDisable: true, examples: ["_ga", "_ga_*"] },
+    { name: "Google advertising", description: "AdSense remains disabled during site review. If ads are enabled later, their loading will depend on your consent choice.", canDisable: true, examples: ["__gads", "__gpi"] },
   ]
 };
 
@@ -90,7 +90,7 @@ export default function CookiePolicyPage({ params }: Props) {
             {isAr ? "سياسة ملفات تعريف الارتباط" : isEn ? "Cookie Policy" : "Politique de Cookies"}
           </h1>
           <p style={{ color: "rgba(255,255,255,0.7)", fontSize: "0.9375rem" }}>
-            {isAr ? "آخر تحديث: أبريل 2026" : isEn ? "Last updated: April 2026" : "Dernière mise à jour : avril 2026"}
+            {isAr ? "آخر تحديث: 14 ديسمبر 2026" : isEn ? "Last updated: 14 December 2026" : "Dernière mise à jour : 14 décembre 2026"}
           </p>
         </div>
         <div style={{ position: "absolute", bottom: -1, left: 0, right: 0, lineHeight: 0 }} aria-hidden>

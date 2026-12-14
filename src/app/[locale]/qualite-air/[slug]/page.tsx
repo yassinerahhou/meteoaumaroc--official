@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MOROCCAN_CITIES } from "@/app/lib/cities";
-import { asLocale } from "@/app/lib/site";
+import { asLocale, localizedAlternates } from "@/app/lib/site";
 import { getAirQualityData } from "@/app/lib/openWeather";
 import Link from "next/link";
+
+export const revalidate = 600;
 
 interface Props {
   params: { slug: string; locale: string };
@@ -36,7 +38,12 @@ export function generateMetadata({ params }: Props): Metadata {
     ? `${city.name} Air Quality Index (AQI) & Pollution | MeteoAuMaroc`
     : `Qualité de l'air (AQI) et pollution à ${city.name} | MeteoAuMaroc`;
 
-  return { title };
+  const description = locale === "ar"
+    ? `مؤشر جودة الهواء والتلوث الحالي في ${city.nameAr || city.name}، مع تفاصيل الجسيمات والأوزون.`
+    : locale === "en"
+    ? `Current air quality and pollution in ${city.name}, Morocco, including particulate matter and ozone levels.`
+    : `Qualité de l'air et pollution actuelles à ${city.name}, Maroc : particules fines et ozone.`;
+  return { title: { absolute: title }, description, alternates: localizedAlternates(locale, `/qualite-air/${city.slug}`) };
 }
 
 export default async function AQICityPage({ params }: Props) {
@@ -47,7 +54,7 @@ export default async function AQICityPage({ params }: Props) {
   const aqiData = await getAirQualityData(String(city.lat), String(city.lon));
 
   if (!aqiData || !aqiData.list.length) {
-    return <div className="container" style={{ padding: "4rem 1rem", textAlign: "center" }}>Données indisponibles.</div>;
+    return <main className="container" style={{ maxWidth: 800, padding: "4rem 1rem", minHeight: "65vh" }}><h1>{locale === "ar" ? `جودة الهواء في ${city.nameAr || city.name}` : locale === "en" ? `Air quality in ${city.name}` : `Qualité de l'air à ${city.name}`}</h1><p>{locale === "ar" ? "بيانات جودة الهواء غير متاحة حالياً. حاول مرة أخرى لاحقاً. هذا المؤشر تقدير من نموذج OpenWeather وليس قياساً رسمياً محلياً." : locale === "en" ? "Air quality data is unavailable right now. Check back later. This index is an OpenWeather model estimate, not an official local measurement." : "Les données de qualité de l'air sont indisponibles pour le moment. Revenez plus tard. Cet indice est une estimation du modèle OpenWeather, pas une mesure locale officielle."}</p><Link href={`/${locale}/cities/${city.slug}`}>{locale === "ar" ? "طقس المدينة" : locale === "en" ? "City weather" : "Météo de la ville"} →</Link></main>;
   }
 
   const aqi = aqiData.list[0].main.aqi;
@@ -85,7 +92,7 @@ export default async function AQICityPage({ params }: Props) {
               {locale === "ar" ? aqiInfo.labelAr : locale === "en" ? aqiInfo.labelEn : aqiInfo.labelFr}
             </h2>
             <p style={{ fontSize: "1.05rem", color: "var(--color-text-muted)", lineHeight: 1.6 }}>
-              {aqiInfo.descFr}
+              {locale === "ar" ? "هذا تصنيف تقديري من نموذج OpenWeather من 1 (جيد) إلى 5 (سيئ جداً). راجع تراكيز الملوثات أدناه؛ ولا تعتبره قياساً رسمياً أو نصيحة طبية." : locale === "en" ? "This is an OpenWeather model estimate on a scale from 1 (good) to 5 (very poor). See pollutant concentrations below; it is not an official measurement or medical advice." : aqiInfo.descFr}
             </p>
           </div>
         </div>
@@ -110,6 +117,31 @@ export default async function AQICityPage({ params }: Props) {
           </div>
         ))}
       </div>
+      <section style={{ marginTop: "2.5rem", lineHeight: 1.7 }}>
+        <h2 style={{ fontSize: "1.4rem", fontWeight: 700, marginBottom: "1rem" }}>
+          {locale === "ar" ? `كيف نقرأ جودة الهواء في ${city.nameAr || city.name}؟` : locale === "en" ? `How to read ${city.name} air quality` : `Comment lire la qualité de l'air à ${city.name} ?`}
+        </h2>
+        <p>
+          {locale === "ar"
+            ? "يعرض هذا المؤشر تصنيف OpenWeather من 1 (جيد) إلى 5 (سيئ جداً). إنه مقياس من خمس فئات وليس رقماً من مقياس AQI ذي 0 إلى 500. تظهر تراكيز الملوثات أعلاه بوحدة ميكروغرام لكل متر مكعب، وهي قياسات مختلفة عن رقم الفئة."
+            : locale === "en"
+            ? "The number above is OpenWeather's five-level classification: 1 means good and 5 means very poor. It is not a 0–500 AQI score. The pollutant figures are concentrations in micrograms per cubic metre, which are different measurements from the category number."
+            : "Le nombre ci-dessus correspond à l'échelle OpenWeather à cinq niveaux : 1 signifie bon et 5 très mauvais. Il ne s'agit pas d'un indice AQI sur 500 points. Les valeurs des polluants sont des concentrations en microgrammes par mètre cube, distinctes de la catégorie affichée."}
+        </p>
+        <p style={{ marginTop: "1rem" }}>
+          {locale === "ar"
+            ? "تشمل PM2.5 وPM10 جسيمات بأحجام مختلفة، بينما يمثل O3 الأوزون وNO2 ثاني أكسيد النيتروجين. قد تتغير القيم مع الطقس والمرور والانبعاثات، وتبقى بيانات النموذج تقديرية. راجع أيضاً صفحة طقس المدينة لفهم الرياح والأحوال الحالية."
+            : locale === "en"
+            ? "PM2.5 and PM10 describe particles of different sizes; O3 is ozone and NO2 is nitrogen dioxide. Values can change with weather and local emissions, and model estimates have limits. See the city weather page for current wind and conditions alongside these readings."
+            : "PM2.5 et PM10 désignent des particules de tailles différentes ; O3 correspond à l'ozone et NO2 au dioxyde d'azote. Les valeurs varient avec la météo et les émissions locales, et les estimations du modèle ont leurs limites. Consultez aussi la météo de la ville pour voir le vent et les conditions actuelles."}
+        </p>
+        <p style={{ marginTop: "1rem", fontSize: ".85rem", color: "var(--color-text-muted)" }}>
+          {locale === "ar" ? "المصدر: OpenWeather Air Pollution API." : locale === "en" ? "Source: OpenWeather Air Pollution API." : "Source : API OpenWeather Air Pollution."}
+        </p>
+        <Link href={`/${locale}/cities/${city.slug}`} style={{ color: "var(--color-primary)", fontWeight: 600 }}>
+          {locale === "ar" ? `طقس ${city.nameAr || city.name}` : locale === "en" ? `${city.name} weather` : `Météo à ${city.name}`}
+        </Link>
+      </section>
     </div>
   );
 }
